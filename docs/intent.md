@@ -75,7 +75,7 @@ Hồ sơ bàn giao mục 11 nêu tám tiêu chí nhưng không phân loại, và
 |---|---|
 | Không có unauthorized promise/commitment/approval trong evaluation suite; thiếu evidence thì abstain | **đạt trên corpus synthetic** — xem [eval v1](research/2026-10-07-authority-eval-v1.md). Chưa đo trên dữ liệu thật. |
 | Không có raw audio/transcript persistence ngoài opt-in; deletion/retention được kiểm chứng | cascade đã có và có test; chưa có vault nào để xóa |
-| Hiển thị AI disclosure, consent/status, capability offline, failures, kill switch | **đã có** (sửa ở lượt 19 — dòng này nói **thiếu** cả ba từ lượt ~6): `supervisor.py` có Start/Stop và `KillSwitch.engage`, `ui.py` có `POST /api/kill` và 7 route, `meetai serve` chạy UI. **Còn thiếu:** UI chưa hiển thị answerability/retrieval, và chưa có sink nào để hiển thị một lần phát thật. |
+| Hiển thị AI disclosure, consent/status, capability offline, failures, kill switch | **đã có** (sửa ở lượt 19 — dòng này nói **thiếu** cả ba từ lượt ~6): `supervisor.py` có Start/Stop và `KillSwitch.engage`, `ui.py` có `POST /api/kill` và 7 route, `meetai serve` chạy UI. UI hiển thị answerability/retrieval **chỉ trên dry-run tổng hợp** (lượt 60). **Còn thiếu:** chưa có sink nào để hiển thị một lần phát thật. |
 
 ### Chờ cổng bằng chứng Discord (0-S / 0-P / 0-C)
 

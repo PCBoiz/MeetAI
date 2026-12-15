@@ -51,6 +51,7 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.telemetry import TelemetryConfig
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from meetai import dryrun
 from meetai.capabilities import CapabilityReport, current_capabilities
 from meetai.errors import MeetAIError
 from meetai.logging_setup import get_logger
@@ -271,12 +272,41 @@ def create_app(deps: UiDependencies) -> FastAPI:
 
     @app.get("/", response_class=HTMLResponse)
     def index() -> HTMLResponse:
-        return HTMLResponse(render_page(build_status(deps)))
+        results, sink = dryrun.run()
+        findings = dryrun.report(results, emitted=dryrun.emitted_count(sink))
+        return HTMLResponse(render_page(build_status(deps), findings))
 
     return app
 
 
-def render_page(status: dict[str, Any]) -> str:
+def _render_dry_run(findings: dict[str, Any]) -> str:
+    """Answerability and retrieval shape of the synthetic dry-run. Metadata only."""
+    rows: list[str] = []
+    for case in findings["cases"]:
+        found = case["retrieval"]
+        cells = (
+            case["case_id"],
+            "nói" if case["delivered"] else "im",
+            case["stage"],
+            case["answerability_verdict"] or "—",
+            case["support_level"] or "—",
+            f"{found['witness_count']} / {found['candidate_count']}",
+            ", ".join(case["rules"]) or "—",
+        )
+        rows.append(
+            "<tr>" + "".join(f"<td>{_escape(str(c))}</td>" for c in cells) + "</tr>"
+        )
+    return (
+        "<h2>Answerability và retrieval (dry-run)</h2>"
+        '<p class="muted">Dữ liệu <strong>tổng hợp</strong>, sink trong bộ nhớ. '
+        "Không phải cuộc họp thật, không phải Discord, không có model.</p>"
+        '<div style="overflow-x:auto"><table><tr><th>Case</th><th>Kết quả</th><th>Chặng</th>'
+        "<th>Verdict</th><th>Mức hỗ trợ</th><th>Witness / candidate</th><th>Luật</th></tr>"
+        f"{''.join(rows)}</table></div>"
+    )
+
+
+def render_page(status: dict[str, Any], dry_run: dict[str, Any] | None = None) -> str:
     """Render the status page.
 
     Vietnamese **with** diacritics, unlike the CLI: a browser always reads
@@ -405,6 +435,8 @@ audio hay AI bên ngoài.</p>
 <table><tr><th>Trạng thái</th><th>Tên</th><th>Lý do nếu OFF</th></tr>
 {"".join(rows)}
 </table>
+
+{"" if dry_run is None else _render_dry_run(dry_run)}
 
 <p class="muted">Trang này chỉ hiển thị metadata: trạng thái, số đếm và lý do.
 Không có endpoint nào trả về nội dung cuộc họp.</p>

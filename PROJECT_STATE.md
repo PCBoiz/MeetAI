@@ -2,7 +2,7 @@
 title: "MeetAI - Trạng thái dự án (sổ ghi bền vững)"
 owner: "Sơn"
 created: "2026-10-07"
-last_updated: "2026-10-29 (lượt 56)"
+last_updated: "2026-12-15 (lượt 60)"
 purpose: "Nguồn ghi nhớ chống mất thông tin khi context bị compact. Mọi lượt làm việc phải đọc file này trước và cập nhật sau."
 ---
 
@@ -20,7 +20,9 @@ purpose: "Nguồn ghi nhớ chống mất thông tin khi context bị compact. M
 
 ## 1. Hiện trạng repository
 
-Cập nhật 2026-10-29 lượt 56. **Mục này phải được làm mới mỗi lượt.**
+Cập nhật 2026-12-15 lượt 60. **Mục này phải được làm mới mỗi lượt.**
+
+**Đối chiếu lượt 60 (tự đo, Windows):** nền là `02c15bd`. `uv sync --extra ui` thành công; ruff format/lint và mypy (87 file) xanh; pytest **5281 passed, 1 failed, 3 skipped**. Test fail `test_the_budget_matches_the_recorded_working_set_peaks` đã fail **trước** khi sửa: bản công khai không có artifact trong `var/bench`. UI `/` nay có bảng answerability/retrieval của dry-run tổng hợp. **Code fine-tune lượt 57-59 KHÔNG có trong repo:** notebook Colab nêu trong báo cáo nay chứa nội dung dự án khác, chỉ còn một revision, không có payload.
 
 **Đối chiếu lượt 56:** HEAD `d2185d4`, `main`, **125 commit**, `git status --porcelain --untracked-files=all` **exit 0 / 0 dòng**. Bản công khai `fe571ce`, tree khớp tuyệt đối tree của `main`. Lượt này **chỉ sửa tài liệu**.
 
@@ -81,6 +83,8 @@ Cập nhật 2026-10-29 lượt 56. **Mục này phải được làm mới mỗ
 ---
 
 ## 2. Khoảng cách so với hồ sơ bàn giao
+
+**Hiện trạng lượt 60:** UI đã hiển thị answerability/retrieval, **chỉ** trên dữ liệu tổng hợp của dry-run. Vẫn chưa có sink hay lần phát thật để hiển thị. Không cổng nào mở hay đóng.
 
 **Hiện trạng lượt 52:** Không khoảng cách nào so với hồ sơ bàn giao được đóng hay mở trong lượt này — đây là lát **tài liệu**. Proposal nay mô tả đầy đủ khoảng cách đó ở một chỗ: 6/12 khối của kiến trúc mục tiêu **chưa tồn tại**, bốn cổng cấp B **còn mở**, bốn cổng cấp C **còn mở**, và ba thành phần (nhận âm thanh vào, nhận dạng tiếng nói, suy luận) **vẫn phải được xây** kể cả khi mọi cổng đóng.
 
@@ -351,6 +355,12 @@ sát được**, vì không code nào gọi hàm đó và không sink nào tồn
 ---
 
 ## 7. Nhật ký lượt làm việc
+
+### 2026-12-15 - Lượt 60 (UI hiển thị answerability/retrieval của dry-run)
+
+- `ui.py`: route `/` chạy `dryrun.run()` và thêm một bảng metadata (kết quả, chặng, verdict, mức hỗ trợ, witness/candidate, luật). **Không** thêm endpoint; `/api/status` không đổi; không câu hỏi, câu trả lời hay nội dung card nào vào trang (có test).
+- Chỉ dữ liệu tổng hợp, ghi rõ trên trang. **Không** phải tích hợp production, không model, không mở cổng nào.
+- **Chưa làm được:** áp patch fine-tune lượt 57-59 (payload không còn trong notebook) và đo trên split test FLEURS (cần code và adapter đó). Cần người giữ `handoff3.tgz` gửi lại hoặc push nhánh.
 
 ### 2026-10-29 - Lượt 56 (audio: một đường mở ra, một đường đóng lại)
 

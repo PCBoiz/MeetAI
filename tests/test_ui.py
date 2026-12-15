@@ -593,3 +593,19 @@ class TestServeEntryPoint:
         monkeypatch.setattr("uvicorn.run", lambda *a, **k: None, raising=True)
         assert cli.main(["serve"]) == cli.EXIT_OK
         assert "CHUA san sang" in capsys.readouterr().err
+
+
+class TestTheDryRunSection:
+    def test_it_shows_verdicts_and_no_content(self, client: TestClient) -> None:
+        from meetai import dryrun
+
+        page = client.get("/").text
+
+        assert "D2.thieu-evidence" in page
+        assert "unsupported" in page
+        assert "tổng hợp" in page
+        for card in dryrun.CARDS:
+            assert card.claim not in page
+        for case in dryrun.CASES:
+            assert case.question not in page
+            assert case.answer is None or case.answer not in page
